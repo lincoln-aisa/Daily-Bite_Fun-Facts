@@ -74,8 +74,8 @@ const ProfileScreen = () => {
     return icons[badgeId] || Award;
   };
 
-  const earnedBadges = userProfile.badges.filter(badge => badge.earned);
-  const unearnedBadges = userProfile.badges.filter(badge => !badge.earned);
+  const earnedBadges = badges.filter(badge => badge.earned);
+  const unearnedBadges = badges.filter(badge => !badge.earned);
 
   return (
     <div className="p-6 pt-16">
