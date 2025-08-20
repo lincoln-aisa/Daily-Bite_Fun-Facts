@@ -8,13 +8,41 @@ import { useAuth } from '../context/AuthContext';
 import { Trophy, Medal, Award, RefreshCw, Calendar, TrendingUp } from 'lucide-react';
 
 const LeaderboardScreen = () => {
+  const { user } = useAuth();
+  const { 
+    leaderboard, 
+    userScores, 
+    loadingLeaderboard, 
+    loadingUserScores, 
+    fetchLeaderboard, 
+    fetchUserScores,
+    errors 
+  } = useApp();
+  
   const [isRefreshing, setIsRefreshing] = useState(false);
+
+  useEffect(() => {
+    // Fetch leaderboard and user scores if not loaded
+    if (!leaderboard.length && !loadingLeaderboard) {
+      fetchLeaderboard();
+    }
+    if (!userScores.length && !loadingUserScores && user) {
+      fetchUserScores();
+    }
+  }, [leaderboard, userScores, loadingLeaderboard, loadingUserScores, fetchLeaderboard, fetchUserScores, user]);
 
   const handleRefresh = async () => {
     setIsRefreshing(true);
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    setIsRefreshing(false);
+    try {
+      await fetchLeaderboard(true);
+      if (user) {
+        await fetchUserScores(true);
+      }
+    } catch (error) {
+      console.error('Failed to refresh data:', error);
+    } finally {
+      setIsRefreshing(false);
+    }
   };
 
   const getRankIcon = (rank) => {
