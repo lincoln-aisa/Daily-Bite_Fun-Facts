@@ -9,20 +9,37 @@ import { Clock, HelpCircle, Share2, CheckCircle, XCircle, ArrowLeft } from 'luci
 
 const PuzzleScreen = () => {
   const navigate = useNavigate();
+  const { dailyPuzzle, loadingPuzzle, fetchDailyPuzzle, submitPuzzleScore, errors } = useApp();
+  
   const [selectedAnswer, setSelectedAnswer] = useState(null);
   const [showResult, setShowResult] = useState(false);
   const [showHint, setShowHint] = useState(false);
-  const [timeLeft, setTimeLeft] = useState(dailyPuzzle.timeLimit);
+  const [timeLeft, setTimeLeft] = useState(60);
   const [score, setScore] = useState(0);
+  const [submittingScore, setSubmittingScore] = useState(false);
 
   useEffect(() => {
-    if (!showResult && timeLeft > 0) {
+    // Fetch puzzle if not loaded
+    if (!dailyPuzzle && !loadingPuzzle) {
+      fetchDailyPuzzle();
+    }
+  }, [dailyPuzzle, loadingPuzzle, fetchDailyPuzzle]);
+
+  useEffect(() => {
+    // Set timer when puzzle loads
+    if (dailyPuzzle && !showResult) {
+      setTimeLeft(dailyPuzzle.timeLimit || 60);
+    }
+  }, [dailyPuzzle, showResult]);
+
+  useEffect(() => {
+    if (!showResult && timeLeft > 0 && dailyPuzzle) {
       const timer = setTimeout(() => setTimeLeft(timeLeft - 1), 1000);
       return () => clearTimeout(timer);
     } else if (timeLeft === 0 && !showResult) {
       handleSubmit();
     }
-  }, [timeLeft, showResult]);
+  }, [timeLeft, showResult, dailyPuzzle]);
 
   const handleGetHint = () => {
     // In real app, this would show a rewarded ad
