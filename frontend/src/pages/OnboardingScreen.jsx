@@ -1,16 +1,45 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import { Button } from '../components/ui/button';
 import { Card } from '../components/ui/card';
 import { BookOpen, Lightbulb, PuzzleIcon, Mail, Chrome, UserCheck } from 'lucide-react';
 
 const OnboardingScreen = () => {
   const navigate = useNavigate();
+  const { signIn, loading } = useAuth();
+  const [signingIn, setSigningIn] = useState('');
 
-  const handleSignIn = (method) => {
-    // Mock sign in - in real app this would handle actual authentication
-    console.log(`Signing in with: ${method}`);
-    navigate('/home');
+  const handleSignIn = async (method) => {
+    setSigningIn(method);
+    
+    try {
+      const userData = {};
+      
+      if (method === 'email') {
+        userData.email = 'user@example.com';
+        userData.name = 'Email User';
+      } else if (method === 'google') {
+        userData.email = 'google.user@example.com';
+        userData.name = 'Google User';
+      } else {
+        userData.name = 'Guest User';
+      }
+
+      const result = await signIn(method, userData);
+      
+      if (result.success) {
+        navigate('/home');
+      } else {
+        console.error('Sign in failed:', result.error);
+        alert('Sign in failed. Please try again.');
+      }
+    } catch (error) {
+      console.error('Sign in error:', error);
+      alert('Sign in failed. Please try again.');
+    } finally {
+      setSigningIn('');
+    }
   };
 
   return (
@@ -46,27 +75,42 @@ const OnboardingScreen = () => {
       <div className="space-y-4">
         <Button
           onClick={() => handleSignIn('google')}
+          disabled={loading || signingIn !== ''}
           className="w-full h-14 bg-white text-gray-700 border-2 border-gray-200 hover:bg-gray-50 hover:border-gray-300 shadow-lg"
           variant="outline"
         >
-          <Chrome className="w-5 h-5 mr-3" />
+          {signingIn === 'google' ? (
+            <div className="w-5 h-5 border-2 border-gray-600 border-t-transparent rounded-full animate-spin mr-3" />
+          ) : (
+            <Chrome className="w-5 h-5 mr-3" />
+          )}
           Continue with Google
         </Button>
         
         <Button
           onClick={() => handleSignIn('email')}
+          disabled={loading || signingIn !== ''}
           className="w-full h-14 bg-gradient-to-r from-orange-500 to-purple-600 hover:from-orange-600 hover:to-purple-700 text-white shadow-lg"
         >
-          <Mail className="w-5 h-5 mr-3" />
+          {signingIn === 'email' ? (
+            <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-3" />
+          ) : (
+            <Mail className="w-5 h-5 mr-3" />
+          )}
           Continue with Email
         </Button>
         
         <Button
           onClick={() => handleSignIn('guest')}
+          disabled={loading || signingIn !== ''}
           className="w-full h-14 bg-gray-600 hover:bg-gray-700 text-white shadow-lg"
           variant="secondary"
         >
-          <UserCheck className="w-5 h-5 mr-3" />
+          {signingIn === 'guest' ? (
+            <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-3" />
+          ) : (
+            <UserCheck className="w-5 h-5 mr-3" />
+          )}
           Continue as Guest
         </Button>
       </div>
