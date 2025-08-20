@@ -9,6 +9,17 @@ import { BookOpen, Lightbulb, PuzzleIcon, ChevronLeft, ChevronRight, Flame, Play
 
 const HomeScreen = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const { 
+    todayHistory, 
+    funFact, 
+    loadingHistory, 
+    loadingFunFact, 
+    fetchTodayHistory, 
+    fetchFunFact,
+    errors 
+  } = useApp();
+  
   const [currentHistoryIndex, setCurrentHistoryIndex] = useState(0);
   
   const today = new Date().toLocaleDateString('en-US', { 
@@ -18,13 +29,35 @@ const HomeScreen = () => {
     day: 'numeric' 
   });
 
+  useEffect(() => {
+    // Fetch data if not already loaded
+    if (!todayHistory.length && !loadingHistory) {
+      fetchTodayHistory();
+    }
+    if (!funFact && !loadingFunFact) {
+      fetchFunFact();
+    }
+  }, [todayHistory, funFact, loadingHistory, loadingFunFact, fetchTodayHistory, fetchFunFact]);
+
   const nextHistory = () => {
-    setCurrentHistoryIndex((prev) => (prev + 1) % todayHistory.length);
+    if (todayHistory.length > 0) {
+      setCurrentHistoryIndex((prev) => (prev + 1) % todayHistory.length);
+    }
   };
 
   const prevHistory = () => {
-    setCurrentHistoryIndex((prev) => (prev - 1 + todayHistory.length) % todayHistory.length);
+    if (todayHistory.length > 0) {
+      setCurrentHistoryIndex((prev) => (prev - 1 + todayHistory.length) % todayHistory.length);
+    }
   };
+
+  const handleRefresh = async () => {
+    await fetchTodayHistory(true);
+    await fetchFunFact(true);
+  };
+
+  const currentHistory = todayHistory[currentHistoryIndex];
+  const userStreak = user?.streakCount || 0;
 
   return (
     <div className="p-6 pt-16">
