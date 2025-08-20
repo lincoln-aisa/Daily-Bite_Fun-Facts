@@ -79,8 +79,53 @@ const PuzzleScreen = () => {
     console.log('Sharing score:', score);
   };
 
-  const progressPercentage = (timeLeft / dailyPuzzle.timeLimit) * 100;
-  const isCorrect = selectedAnswer === dailyPuzzle.correctAnswer;
+  const progressPercentage = dailyPuzzle ? (timeLeft / dailyPuzzle.timeLimit) * 100 : 0;
+  const isCorrect = dailyPuzzle ? selectedAnswer === dailyPuzzle.correctAnswer : false;
+
+  // Loading state
+  if (loadingPuzzle) {
+    return (
+      <div className="p-6 pt-16">
+        <div className="text-center py-16">
+          <div className="w-12 h-12 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading today's puzzle...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Error state
+  if (errors.dailyPuzzle) {
+    return (
+      <div className="p-6 pt-16">
+        <Button onClick={() => navigate('/home')} variant="ghost" className="mb-4">
+          <ArrowLeft className="w-4 h-4 mr-2" />
+          Back to Home
+        </Button>
+        <div className="text-center py-16">
+          <p className="text-red-600 mb-4">Failed to load today's puzzle</p>
+          <Button onClick={() => fetchDailyPuzzle(true)} variant="outline">
+            Try Again
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  // No puzzle available
+  if (!dailyPuzzle) {
+    return (
+      <div className="p-6 pt-16">
+        <Button onClick={() => navigate('/home')} variant="ghost" className="mb-4">
+          <ArrowLeft className="w-4 h-4 mr-2" />
+          Back to Home
+        </Button>
+        <div className="text-center py-16">
+          <p className="text-gray-600">No puzzle available today</p>
+        </div>
+      </div>
+    );
+  }
 
   if (showResult) {
     return (
