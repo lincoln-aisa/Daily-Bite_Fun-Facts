@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import AdPlaceholder from '../components/AdPlaceholder';
-import { todayHistory, funFact, userProfile } from '../data/mockData';
-import { BookOpen, Lightbulb, PuzzleIcon, ChevronLeft, ChevronRight, Flame, Play } from 'lucide-react';
+import { useApp } from '../context/AppContext';
+import { useAuth } from '../context/AuthContext';
+import { BookOpen, Lightbulb, PuzzleIcon, ChevronLeft, ChevronRight, Flame, Play, RefreshCw } from 'lucide-react';
 
 const HomeScreen = () => {
   const navigate = useNavigate();
