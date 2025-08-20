@@ -158,15 +158,20 @@ const PuzzleScreen = () => {
 
           <div className="bg-gray-50 rounded-lg p-4 mb-4">
             <p className="text-sm text-gray-600">
-              <strong>Explanation:</strong> Saturn has the most confirmed moons in our solar system with over 80 known satellites, including its largest moon Titan.
+              <strong>Explanation:</strong> {dailyPuzzle.hint || "Great job solving today's puzzle!"}
             </p>
           </div>
 
           <Button
             onClick={handleShare}
+            disabled={submittingScore}
             className="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white mb-4"
           >
-            <Share2 className="w-5 h-5 mr-2" />
+            {submittingScore ? (
+              <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
+            ) : (
+              <Share2 className="w-5 h-5 mr-2" />
+            )}
             Share My Score
           </Button>
         </Card>
