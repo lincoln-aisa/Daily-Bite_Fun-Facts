@@ -243,7 +243,7 @@ const PuzzleScreen = () => {
       </Card>
 
       {/* Hint Section */}
-      {showHint && (
+      {showHint && dailyPuzzle.hint && (
         <Card className="p-4 mb-6 bg-yellow-50 border-yellow-200 border-2">
           <div className="flex items-start">
             <HelpCircle className="w-5 h-5 text-yellow-600 mr-2 mt-0.5" />
