@@ -66,6 +66,14 @@ const HomeScreen = () => {
         <div className="flex items-center justify-center mb-2">
           <BookOpen className="w-8 h-8 text-orange-600 mr-3" />
           <h1 className="text-2xl font-bold text-gray-800">Daily Dose</h1>
+          <Button
+            size="icon"
+            variant="ghost"
+            onClick={handleRefresh}
+            className="ml-3 rounded-full hover:bg-orange-50"
+          >
+            <RefreshCw className="w-5 h-5 text-orange-600" />
+          </Button>
         </div>
         <p className="text-sm text-gray-600">{today}</p>
       </div>
@@ -75,7 +83,7 @@ const HomeScreen = () => {
         <div className="flex items-center justify-center">
           <Flame className="w-6 h-6 text-orange-600 mr-2" />
           <span className="text-lg font-bold text-orange-800">
-            Streak: {userProfile.streak} days
+            Streak: {userStreak} days
           </span>
         </div>
       </Card>
@@ -87,52 +95,72 @@ const HomeScreen = () => {
           <h2 className="text-lg font-bold text-gray-800">This Day in History</h2>
         </div>
         
-        <div className="relative">
-          <div className="flex items-center justify-between mb-4">
-            <Button
-              size="icon"
-              variant="ghost"
-              onClick={prevHistory}
-              className="rounded-full hover:bg-blue-50"
-            >
-              <ChevronLeft className="w-5 h-5 text-blue-600" />
+        {loadingHistory ? (
+          <div className="text-center py-8">
+            <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+            <p className="text-gray-600">Loading historical events...</p>
+          </div>
+        ) : errors.history ? (
+          <div className="text-center py-8">
+            <p className="text-red-600 mb-2">Failed to load historical events</p>
+            <Button size="sm" onClick={() => fetchTodayHistory(true)} variant="outline">
+              Try Again
             </Button>
+          </div>
+        ) : todayHistory.length > 0 ? (
+          <div className="relative">
+            <div className="flex items-center justify-between mb-4">
+              <Button
+                size="icon"
+                variant="ghost"
+                onClick={prevHistory}
+                className="rounded-full hover:bg-blue-50"
+              >
+                <ChevronLeft className="w-5 h-5 text-blue-600" />
+              </Button>
+              
+              <div className="flex space-x-2">
+                {todayHistory.map((_, index) => (
+                  <div
+                    key={index}
+                    className={`w-2 h-2 rounded-full transition-all ${
+                      index === currentHistoryIndex ? 'bg-blue-600' : 'bg-gray-300'
+                    }`}
+                  />
+                ))}
+              </div>
+              
+              <Button
+                size="icon"
+                variant="ghost"
+                onClick={nextHistory}
+                className="rounded-full hover:bg-blue-50"
+              >
+                <ChevronRight className="w-5 h-5 text-blue-600" />
+              </Button>
+            </div>
             
-            <div className="flex space-x-2">
-              {todayHistory.map((_, index) => (
-                <div
-                  key={index}
-                  className={`w-2 h-2 rounded-full transition-all ${
-                    index === currentHistoryIndex ? 'bg-blue-600' : 'bg-gray-300'
-                  }`}
+            <div className="text-center">
+              {currentHistory.image && (
+                <img
+                  src={currentHistory.image}
+                  alt="Historical event"
+                  className="w-full h-32 object-cover rounded-lg mb-3"
                 />
-              ))}
+              )}
+              <div className="text-sm font-bold text-blue-600 mb-1">
+                {currentHistory.year}
+              </div>
+              <p className="text-sm text-gray-700 leading-relaxed">
+                {currentHistory.event}
+              </p>
             </div>
-            
-            <Button
-              size="icon"
-              variant="ghost"
-              onClick={nextHistory}
-              className="rounded-full hover:bg-blue-50"
-            >
-              <ChevronRight className="w-5 h-5 text-blue-600" />
-            </Button>
           </div>
-          
-          <div className="text-center">
-            <img
-              src={todayHistory[currentHistoryIndex].image}
-              alt="Historical event"
-              className="w-full h-32 object-cover rounded-lg mb-3"
-            />
-            <div className="text-sm font-bold text-blue-600 mb-1">
-              {todayHistory[currentHistoryIndex].year}
-            </div>
-            <p className="text-sm text-gray-700 leading-relaxed">
-              {todayHistory[currentHistoryIndex].event}
-            </p>
+        ) : (
+          <div className="text-center py-8">
+            <p className="text-gray-600">No historical events available</p>
           </div>
-        </div>
+        )}
       </Card>
 
       {/* Fun Fact of the Day */}
@@ -142,19 +170,41 @@ const HomeScreen = () => {
           <h2 className="text-lg font-bold text-gray-800">Fun Fact of the Day</h2>
         </div>
         
-        <img
-          src={funFact.illustration}
-          alt="Fun fact illustration"
-          className="w-full h-32 object-cover rounded-lg mb-4"
-        />
-        
-        <p className="text-sm text-gray-700 leading-relaxed mb-3">
-          {funFact.fact}
-        </p>
-        
-        <div className="text-xs font-medium text-purple-600 bg-purple-100 px-3 py-1 rounded-full inline-block">
-          {funFact.category}
-        </div>
+        {loadingFunFact ? (
+          <div className="text-center py-8">
+            <div className="w-8 h-8 border-4 border-purple-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+            <p className="text-gray-600">Loading fun fact...</p>
+          </div>
+        ) : errors.funFact ? (
+          <div className="text-center py-8">
+            <p className="text-red-600 mb-2">Failed to load fun fact</p>
+            <Button size="sm" onClick={() => fetchFunFact(true)} variant="outline">
+              Try Again
+            </Button>
+          </div>
+        ) : funFact ? (
+          <>
+            {funFact.illustration && (
+              <img
+                src={funFact.illustration}
+                alt="Fun fact illustration"
+                className="w-full h-32 object-cover rounded-lg mb-4"
+              />
+            )}
+            
+            <p className="text-sm text-gray-700 leading-relaxed mb-3">
+              {funFact.fact}
+            </p>
+            
+            <div className="text-xs font-medium text-purple-600 bg-purple-100 px-3 py-1 rounded-full inline-block">
+              {funFact.category}
+            </div>
+          </>
+        ) : (
+          <div className="text-center py-8">
+            <p className="text-gray-600">No fun fact available</p>
+          </div>
+        )}
       </Card>
 
       {/* Daily Puzzle */}
