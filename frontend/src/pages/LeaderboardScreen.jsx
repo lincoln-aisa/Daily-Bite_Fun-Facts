@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import { Avatar, AvatarFallback } from '../components/ui/avatar';
-import { leaderboardData } from '../data/mockData';
+import { useApp } from '../context/AppContext';
+import { useAuth } from '../context/AuthContext';
 import { Trophy, Medal, Award, RefreshCw, Calendar, TrendingUp } from 'lucide-react';
 
 const LeaderboardScreen = () => {
