@@ -46,11 +46,32 @@ const PuzzleScreen = () => {
     setShowHint(true);
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
+    if (!dailyPuzzle) return;
+    
     const isCorrect = selectedAnswer === dailyPuzzle.correctAnswer;
-    const earnedPoints = isCorrect ? dailyPuzzle.points + Math.floor(timeLeft / 6) : 0;
+    const basePoints = dailyPuzzle.points || 10;
+    const timeBonus = Math.floor(timeLeft / 6);
+    const earnedPoints = isCorrect ? basePoints + timeBonus : 0;
+    
     setScore(earnedPoints);
     setShowResult(true);
+    
+    // Submit score to backend
+    if (isCorrect) {
+      setSubmittingScore(true);
+      try {
+        await submitPuzzleScore({
+          score: earnedPoints,
+          timeToComplete: (dailyPuzzle.timeLimit || 60) - timeLeft,
+          hintsUsed: showHint ? 1 : 0
+        });
+      } catch (error) {
+        console.error('Failed to submit score:', error);
+      } finally {
+        setSubmittingScore(false);
+      }
+    }
   };
 
   const handleShare = () => {
