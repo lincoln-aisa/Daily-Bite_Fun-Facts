@@ -21,11 +21,48 @@ import {
 } from 'lucide-react';
 
 const ProfileScreen = () => {
-  const [settings, setSettings] = useState(userProfile.settings);
+  const { user, updateSettings } = useAuth();
+  const [settings, setSettings] = useState(user?.settings || {
+    dailyReminder: true,
+    language: 'English',
+    darkMode: false
+  });
+  const [updatingSettings, setUpdatingSettings] = useState(false);
 
-  const handleSettingChange = (key, value) => {
-    setSettings(prev => ({ ...prev, [key]: value }));
+  const handleSettingChange = async (key, value) => {
+    const newSettings = { ...settings, [key]: value };
+    setSettings(newSettings);
+    
+    // Update settings in backend
+    setUpdatingSettings(true);
+    try {
+      await updateSettings({ [key]: value });
+    } catch (error) {
+      console.error('Failed to update settings:', error);
+      // Revert the change if it failed
+      setSettings(settings);
+    } finally {
+      setUpdatingSettings(false);
+    }
   };
+
+  if (!user) {
+    return (
+      <div className="p-6 pt-16">
+        <div className="text-center py-16">
+          <User className="w-16 h-16 text-gray-400 mx-auto mb-4" />
+          <p className="text-gray-600">Please sign in to view your profile</p>
+        </div>
+      </div>
+    );
+  }
+
+  const badges = user.badges || [
+    { id: 1, name: 'Welcome', description: 'Joined Daily Dose', earned: true },
+    { id: 2, name: 'Week Warrior', description: 'Complete 7 days in a row', earned: false },
+    { id: 3, name: 'Fact Master', description: 'Read 100 fun facts', earned: false },
+    { id: 4, name: 'Puzzle Pro', description: 'Solve 30 puzzles without hints', earned: false }
+  ];
 
   const getBadgeIcon = (badgeId) => {
     const icons = {
