@@ -4,7 +4,7 @@ import { Card } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Progress } from '../components/ui/progress';
 import AdPlaceholder from '../components/AdPlaceholder';
-import { dailyPuzzle } from '../data/mockData';
+import { useApp } from '../context/AppContext';
 import { Clock, HelpCircle, Share2, CheckCircle, XCircle, ArrowLeft } from 'lucide-react';
 
 const PuzzleScreen = () => {
