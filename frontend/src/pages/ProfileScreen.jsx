@@ -230,6 +230,7 @@ const ProfileScreen = () => {
             <Switch
               checked={settings.darkMode}
               onCheckedChange={(checked) => handleSettingChange('darkMode', checked)}
+              disabled={updatingSettings}
             />
           </div>
         </div>
