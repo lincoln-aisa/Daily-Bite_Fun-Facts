@@ -188,6 +188,7 @@ const ProfileScreen = () => {
             <Switch
               checked={settings.dailyReminder}
               onCheckedChange={(checked) => handleSettingChange('dailyReminder', checked)}
+              disabled={updatingSettings}
             />
           </div>
 
