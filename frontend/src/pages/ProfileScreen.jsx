@@ -84,19 +84,19 @@ const ProfileScreen = () => {
         <div className="text-center">
           <Avatar className="h-20 w-20 mx-auto mb-4">
             <AvatarFallback className="bg-orange-200 text-orange-800 text-2xl font-bold">
-              {userProfile.avatar}
+              {user.avatar || user.displayName?.substring(0, 2).toUpperCase() || 'US'}
             </AvatarFallback>
           </Avatar>
           
-          <h1 className="text-xl font-bold text-gray-800 mb-1">{userProfile.name}</h1>
-          <p className="text-sm text-gray-600 mb-4">{userProfile.email}</p>
+          <h1 className="text-xl font-bold text-gray-800 mb-1">{user.displayName || 'User'}</h1>
+          <p className="text-sm text-gray-600 mb-4">{user.email || 'No email provided'}</p>
           
           {/* Stats */}
           <div className="grid grid-cols-3 gap-4">
             <div className="text-center">
               <div className="flex items-center justify-center mb-1">
                 <Flame className="w-5 h-5 text-orange-600 mr-1" />
-                <span className="text-lg font-bold text-orange-600">{userProfile.streak}</span>
+                <span className="text-lg font-bold text-orange-600">{user.streakCount || 0}</span>
               </div>
               <p className="text-xs text-gray-600">Day Streak</p>
             </div>
@@ -104,7 +104,7 @@ const ProfileScreen = () => {
             <div className="text-center">
               <div className="flex items-center justify-center mb-1">
                 <Star className="w-5 h-5 text-purple-600 mr-1" />
-                <span className="text-lg font-bold text-purple-600">{userProfile.totalPoints}</span>
+                <span className="text-lg font-bold text-purple-600">{user.totalPoints || 0}</span>
               </div>
               <p className="text-xs text-gray-600">Total Points</p>
             </div>
