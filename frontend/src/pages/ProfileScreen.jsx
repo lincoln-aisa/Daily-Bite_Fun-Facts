@@ -204,6 +204,7 @@ const ProfileScreen = () => {
             <Select
               value={settings.language}
               onValueChange={(value) => handleSettingChange('language', value)}
+              disabled={updatingSettings}
             >
               <SelectTrigger className="w-32">
                 <SelectValue />
